@@ -1,13 +1,25 @@
 import { useState } from 'react'
 import Header from '../components/Header'
 import { useCart } from '../context/CartContext'
-import { products, formatPrice, getRatingImage } from '../data/products'
+import { useProducts } from '../context/ProductsContext'
+import { formatPrice } from '../data/products'
+import RatingStars from '../components/RatingStars'
 import './HomePage.css'
 
 function HomePage() {
+    const { products, rateProduct, searchQuery } = useProducts()
     const [addedToCart, setAddedToCart] = useState({})
     const [selectedQuantities, setSelectedQuantities] = useState({})
     const { addToCart, getCartQuantity } = useCart()
+
+    const filteredProducts = products.filter(product => {
+        if (!searchQuery) return true
+        const query = searchQuery.toLowerCase()
+        return (
+            product.name.toLowerCase().includes(query) ||
+            product.keywords.some(keyword => keyword.toLowerCase().includes(query))
+        )
+    })
 
     const handleQuantityChange = (productId, quantity) => {
         setSelectedQuantities(prev => ({
@@ -32,7 +44,7 @@ function HomePage() {
             <Header cartQuantity={getCartQuantity()} />
             <div className="home-page">
                 <div className="products-grid">
-                    {products.map(product => (
+                    {filteredProducts.map(product => (
                         <div key={product.id} className="product-container">
                             <div className="product-image-container">
                                 <img className="product-image" src={product.image} alt={product.name} />
@@ -43,10 +55,10 @@ function HomePage() {
                             </div>
 
                             <div className="product-rating-container">
-                                <img
-                                    className="product-rating-stars"
-                                    src={getRatingImage(product.rating.stars)}
-                                    alt={`${product.rating.stars} stars`}
+                                <RatingStars
+                                    rating={product.rating.stars}
+                                    interactive={true}
+                                    onRate={(newRating) => rateProduct(product.id, newRating)}
                                 />
                                 <div className="product-rating-count link-primary">
                                     {product.rating.count}

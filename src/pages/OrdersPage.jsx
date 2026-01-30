@@ -1,54 +1,37 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom' // Added useNavigate
 import Header from '../components/Header'
 import { useCart } from '../context/CartContext'
+import { useOrders } from '../context/OrdersContext' // Import useOrders
+import { useProducts } from '../context/ProductsContext'
+import { useMemo } from 'react'
 import './OrdersPage.css'
 
-const orders = [
-    {
-        id: '27cba69d-4c3d-4098-b42d-ac7fa62b7664',
-        orderDate: 'August 12',
-        total: '$35.06',
-        products: [
-            {
-                id: 'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
-                name: 'Black and Gray Athletic Cotton Socks - 6 Pairs',
-                image: '/images/products/athletic-cotton-socks-6-pairs.jpg',
-                deliveryDate: 'August 15',
-                quantity: 1
-            },
-            {
-                id: '83d4ca15-0f35-48f5-b7a3-1ea210004f2e',
-                name: 'Adults Plain Cotton T-Shirt - 2 Pack',
-                image: '/images/products/adults-plain-cotton-tshirt-2-pack-teal.jpg',
-                deliveryDate: 'August 19',
-                quantity: 2
-            }
-        ]
-    },
-    {
-        id: 'b6b6c212-d30e-4d4a-805d-90b52ce6b37d',
-        orderDate: 'June 10',
-        total: '$41.90',
-        products: [
-            {
-                id: '15b6fc6f-327a-4ec4-896f-486349e85a3d',
-                name: 'Intermediate Size Basketball',
-                image: '/images/products/intermediate-composite-basketball.jpg',
-                deliveryDate: 'June 17',
-                quantity: 2
-            }
-        ]
-    }
-]
-
 function OrdersPage() {
-    const { getCartQuantity } = useCart()
+    const { getCartQuantity, addToCart } = useCart()
+    const { orders } = useOrders() // Use context
+    // We might need product details for Buy Again, but orders already have snapshot.
+    // However, if we want current product info (like updated image), we might fetch it.
+    // For now, let's trust the order snapshot as is typical for order history.
+
+    // To handle "Buy Again", we need to add to cart.
+    const navigate = useNavigate()
+
+    const handleBuyAgain = (productId) => {
+        addToCart(productId, 1);
+        navigate('/checkout'); // Optional: redirect to cart or just stay here
+    }
 
     return (
         <>
             <Header cartQuantity={getCartQuantity()} />
             <div className="orders-page">
                 <div className="page-title">Your Orders</div>
+
+                {orders.length === 0 && (
+                    <div style={{ padding: '20px' }}>
+                        You have no orders yet. <Link to="/" className="link-primary">Go shopping</Link>
+                    </div>
+                )}
 
                 <div className="orders-grid">
                     {orders.map(order => (
@@ -86,14 +69,17 @@ function OrdersPage() {
                                             <div className="product-quantity">
                                                 Quantity: {product.quantity}
                                             </div>
-                                            <button className="buy-again-button button-primary">
+                                            <button
+                                                className="buy-again-button button-primary"
+                                                onClick={() => handleBuyAgain(product.id)}
+                                            >
                                                 <img className="buy-again-icon" src="/images/icons/buy-again.png" alt="" />
-                                                <span className="buy-again-message">Add to Cart</span>
+                                                <span className="buy-again-message">Buy it again</span>
                                             </button>
                                         </div>
 
                                         <div key={`actions-${product.id}`} className="product-actions">
-                                            <Link to="/tracking">
+                                            <Link to={`/tracking/${order.id}/${product.id}`}>
                                                 <button className="track-package-button button-secondary">
                                                     Track package
                                                 </button>

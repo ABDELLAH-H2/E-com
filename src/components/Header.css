@@ -18,6 +18,23 @@
 
 .header .left-section {
     width: 208px;
+    display: flex;
+    align-items: center;
+}
+
+.header .left-section .header-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+}
+
+.header .brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    margin-left: 10px;
+    color: white;
+    white-space: nowrap;
 }
 
 @media (max-width: 800px) {
@@ -40,8 +57,8 @@
 }
 
 .header .logo {
-    height: 26px;
-    margin-top: 1px;
+    height: 50px;
+    margin-top: 5px;
 }
 
 .header .mobile-logo {
@@ -55,8 +72,8 @@
 
     .header .mobile-logo {
         display: block;
-        height: 26px;
-        margin-top: 1px;
+        height: 40px;
+        margin-top: 5px;
     }
 }
 
@@ -66,11 +83,19 @@
     margin-left: 10px;
     margin-right: 10px;
     display: flex;
+    position: relative;
+    /* Added for dropdown positioning context */
+}
+
+.header .search-container {
+    flex: 1;
+    display: flex;
+    position: relative;
 }
 
 .header .search-bar {
-    flex: 1;
-    width: 0;
+    width: 100%;
+    /* Changed from flex: 1 and width: 0 because it's now inside search-container */
     font-size: 16px;
     height: 38px;
     padding-left: 15px;
@@ -79,6 +104,37 @@
     border-bottom-left-radius: 5px;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
+}
+
+.header .search-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-top: none;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 1001;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.header .search-suggestion-item {
+    padding: 10px 15px;
+    color: black;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+.header .search-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.header .search-suggestion-item:hover {
+    background-color: #f0f0f0;
 }
 
 .header .search-button {

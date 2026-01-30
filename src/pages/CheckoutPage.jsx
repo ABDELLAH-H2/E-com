@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import CheckoutHeader from '../components/CheckoutHeader'
 import { useCart } from '../context/CartContext'
 import { useOrders } from '../context/OrdersContext'
-import { products, formatPrice, getProduct } from '../data/products'
+import { useProducts } from '../context/ProductsContext'
+import { formatPrice } from '../data/products'
 import './CheckoutPage.css'
 
 const deliveryOptions = [
@@ -15,6 +16,7 @@ const deliveryOptions = [
 function CheckoutPage() {
     const navigate = useNavigate()
     const { createOrder } = useOrders()
+    const { getProduct } = useProducts()
     const { cart, getCartQuantity, updateQuantity, removeFromCart, clearCart } = useCart()
 
     // Get full product details for cart items
@@ -29,6 +31,10 @@ function CheckoutPage() {
             }
         }).filter(Boolean)
     }, [cart])
+
+    // State for managing updates
+    const [editingId, setEditingId] = useState(null)
+    const [updateValue, setUpdateValue] = useState('')
 
     // Initialize delivery options for each cart item
     const [selectedDelivery, setSelectedDelivery] = useState({})
@@ -67,6 +73,23 @@ function CheckoutPage() {
 
     const handleDelete = (productId) => {
         removeFromCart(productId)
+    }
+
+    const handleUpdateClick = (productId, currentQuantity) => {
+        setEditingId(productId)
+        setUpdateValue(currentQuantity)
+    }
+
+    const handleSaveUpdate = (productId) => {
+        const newQuantity = parseInt(updateValue)
+        if (!isNaN(newQuantity) && newQuantity >= 0) {
+            updateQuantity(productId, newQuantity)
+        }
+        setEditingId(null)
+    }
+
+    const handleCancelUpdate = () => {
+        setEditingId(null)
     }
 
     const handlePlaceOrder = () => {
@@ -110,16 +133,38 @@ function CheckoutPage() {
                                         <div className="product-name">{item.name}</div>
                                         <div className="product-price">{formatPrice(item.priceCents)}</div>
                                         <div className="product-quantity">
-                                            <span>
-                                                Quantity: <span className="quantity-label">{item.quantity}</span>
-                                            </span>
-                                            <span className="update-quantity-link link-primary">Update</span>
-                                            <span
-                                                className="delete-quantity-link link-primary"
-                                                onClick={() => handleDelete(item.id)}
-                                            >
-                                                Delete
-                                            </span>
+                                            {editingId === item.id ? (
+                                                <div className="update-quantity-input-container">
+                                                    <span>Quantity: </span>
+                                                    <input
+                                                        className="quantity-input"
+                                                        type="number"
+                                                        value={updateValue}
+                                                        onChange={(e) => setUpdateValue(e.target.value)}
+                                                        min="0"
+                                                    />
+                                                    <span className="save-quantity-link link-primary" onClick={() => handleSaveUpdate(item.id)}>Save</span>
+                                                    <span className="delete-quantity-link link-primary" onClick={handleCancelUpdate}>Cancel</span>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <span>
+                                                        Quantity: <span className="quantity-label">{item.quantity}</span>
+                                                    </span>
+                                                    <span
+                                                        className="update-quantity-link link-primary"
+                                                        onClick={() => handleUpdateClick(item.id, item.quantity)}
+                                                    >
+                                                        Update
+                                                    </span>
+                                                    <span
+                                                        className="delete-quantity-link link-primary"
+                                                        onClick={() => handleDelete(item.id)}
+                                                    >
+                                                        Delete
+                                                    </span>
+                                                </>
+                                            )}
                                         </div>
                                     </div>
 

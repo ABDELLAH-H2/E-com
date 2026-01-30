@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
 
 const OrdersContext = createContext()
 
@@ -11,7 +11,14 @@ export function useOrders() {
 }
 
 export function OrdersProvider({ children }) {
-    const [orders, setOrders] = useState([])
+    const [orders, setOrders] = useState(() => {
+        const saved = localStorage.getItem('orders')
+        return saved ? JSON.parse(saved) : []
+    })
+
+    useEffect(() => {
+        localStorage.setItem('orders', JSON.stringify(orders))
+    }, [orders])
 
     const createOrder = (cartItems, paymentSummary, deliverySelections, deliveryOptions) => {
         const newOrder = {

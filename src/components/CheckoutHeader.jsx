@@ -7,7 +7,7 @@ function CheckoutHeader({ itemCount = 3 }) {
             <div className="header-content">
                 <div className="checkout-header-left-section">
                     <Link to="/">
-                        <img className="logo" src="/images/logo.png" alt="Logo" />
+                        <img className="logo" src="/images/logo-copy.png" alt="Logo" />
                         <img className="mobile-logo" src="/images/mobile-logo.png" alt="Logo" />
                     </Link>
                 </div>

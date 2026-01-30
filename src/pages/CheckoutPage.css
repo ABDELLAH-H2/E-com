@@ -170,3 +170,17 @@
     margin-top: 20px;
     margin-bottom: 19px;
 }
+
+.checkout-page .quantity-input {
+    width: 50px;
+    margin-right: 5px;
+    padding: 3px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.checkout-page .update-quantity-input-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
